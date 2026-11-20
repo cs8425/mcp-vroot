@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"os"
 	"sync"
@@ -17,7 +18,7 @@ import (
 )
 
 type ToolListState struct {
-	Root    string
+	Root     string
 	MaxLimit int
 }
 
@@ -32,7 +33,7 @@ type ToolList struct {
 func regToolFsList(reg *Registry, conf *ToolListState) {
 	if conf == nil {
 		conf = &ToolListState{
-			Root:    "",
+			Root:     "",
 			MaxLimit: 250,
 		}
 	}
@@ -193,13 +194,18 @@ func fsFind(root *os.Root, fp string, pattern string, maxDepth int, limit int, o
 						fmt.Fprintf(sb, "%v/\n", path)
 					} else {
 						sz := int64(-1)
+						var modTime time.Time
 						if info, err := d.Info(); err == nil {
 							sz = info.Size()
+							modTime = info.ModTime()
 						}
 						// fmt.Fprintf(sb, "%v\n", path)
-						if sz >= 0 {
+						switch {
+						case sz >= 0 && !modTime.IsZero():
+							fmt.Fprintf(sb, "%v (%vbytes, %v)\n", path, sz, modTime.UTC().Format("2006-01-02 15:04:05"))
+						case sz >= 0:
 							fmt.Fprintf(sb, "%v (%vbytes)\n", path, sz)
-						} else {
+						default:
 							fmt.Fprintf(sb, "%v (???bytes)\n", path)
 						}
 					}
