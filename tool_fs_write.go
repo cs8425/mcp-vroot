@@ -45,18 +45,18 @@ func regToolFsWriteFile(reg *Registry, conf *ToolStateWriteFile) {
 				},
 				"write_behavior": {
 					Type: jsonschema.String,
-					Description: `How to write the file. (default: replace)
-replace:
-	create if absent, otherwise replace
-
+					Description: `How to write the file. (default: append)
 append:
 	create if absent, otherwise append
+
+replace:
+	create if absent, otherwise replace
 
 create:
 	create only, fail if exists`,
 					Enum: []string{
-						"replace",
 						"append",
+						"replace",
 						"create",
 					},
 				},
@@ -105,11 +105,11 @@ create:
 
 		flags := os.O_WRONLY
 		switch param.WriteBehavior {
-		default:
-			fallthrough
 		case ToolWriteReplace:
 			// TODO: write to tmp file and replace when finish
 			flags |= os.O_CREATE | os.O_TRUNC
+		default:
+			fallthrough
 		case ToolWriteAppend:
 			flags |= os.O_CREATE | os.O_APPEND
 		case ToolWriteCreateOnly:
